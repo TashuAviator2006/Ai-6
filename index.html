@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="si">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>👻 Ghost Aviator — Online Direct Live Signal Maker</title>
+  <meta name="description" content="Direct Live Signal generator (Original Aviator 70%+ logic). Deploy-ready single HTML for GitHub Pages / Netlify / Vercel." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0f14;--panel:#111925;--ink:#e9fbff;--muted:#a9c6da;--line:#1a2634;--accent:#18ffc6;--glow:#19e3ff}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    .wrap{max-width:960px;margin:24px auto;padding:0 16px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(60px 40px at 40% 35%,var(--glow),transparent 60%),linear-gradient(180deg,var(--accent),#0affc2);box-shadow:0 0 34px rgba(25,227,255,.35)}
+    h1{margin:0;font:800 20px/1 Orbitron,Inter,sans-serif;color:#d5fff7;letter-spacing:.5px}
+    .clock{color:var(--muted);font-weight:600}
+    .card{background:linear-gradient(180deg,rgba(20,30,45,.88),rgba(12,18,28,.88));border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:160px;flex:1}
+    label{font-size:12px;color:var(--muted)}
+    input,select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0c1420;color:var(--ink)}
+    button{cursor:pointer;border:1px solid var(--line);background:linear-gradient(180deg,#0e1622,#0b1119);color:var(--ink);padding:10px 14px;border-radius:12px;font-weight:700}
+    button:hover{border-color:#294058}
+    .btn-accent{background:linear-gradient(180deg,#0ef6cc,#08cfae);color:#00221a;border:none;box-shadow:0 8px 22px rgba(8,204,174,.3)}
+    .btn-ghost{background:transparent;border:1px dashed #27435a;color:#95e8ff}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(14,22,34,.6)}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .signal{border:1px solid #173249;background:linear-gradient(180deg,#0c1420,#0a111a);border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .signal h3{margin:0;font:800 16px/1.25 Orbitron;color:#d3fff6}
+    .meta{font:600 12px/1.4 Inter;color:#9bd6e3}
+    .tag{padding:6px 10px;border-radius:999px;font:800 11px/1 Inter;letter-spacing:.3px}
+    .tag.safe{background:rgba(24,255,198,.15);color:#00f7c4;border:1px solid rgba(24,255,198,.35)}
+    .tag.mid{background:rgba(25,227,255,.12);color:#7fe9ff;border:1px solid rgba(25,227,255,.35)}
+    .hint{color:#8bbdd1;font-size:12px}
+    .toast{position:fixed;right:16px;bottom:16px;padding:10px 12px;border-radius:12px;background:#0b121b;border:1px solid #183047;color:#cff9ff;box-shadow:0 8px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(10px);transition:.25s}
+    .toast.show{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>GHOST AVIATOR — Online Direct Live Signal Maker</h1>
+      </div>
+      <div class="clock" id="clock">--:-- — Asia/Colombo</div>
+    </header><section class="card">
+  <div class="row" style="margin-bottom:10px">
+    <div class="pill">🧠 <b>Original 70%+</b> • Primary 7–15x • Backup +3m → 5–10x • Entry Auto</div>
+  </div>
+  <div class="row">
+    <button id="btnGen" class="btn-accent">👻 Generate</button>
+    <button id="btnCopy" class="btn-ghost">Copy</button>
+    <button id="btnClear" class="btn-ghost">Clear</button>
+    <label class="pill" style="cursor:pointer"><input id="chime" type="checkbox" /> Chime</label>
+    <label class="pill" style="cursor:pointer"><input id="showSec" type="checkbox" /> Seconds</label>
+    <label class="pill" style="cursor:pointer"><input id="fixedSnap" type="checkbox" checked /> Fixed minutes</label>
+  </div>
+  <div class="hint">Note: Generate ඔබනකොට, ඒ window එක ඉවර වන තුරු **එකම signal** එකම repeat වෙයි. Time ඉවර වුනත් පස්සේ Generate → **නව signal**.</div>
+</section>
+
+<section id="signals" class="stack"></section>
+
+  </div>  <div id="toast" class="toast">Copied</div>  <audio id="ding" preload="auto">
+    <source src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA..." type="audio/mp3">
+  </audio>  <script>
+    // ===== Basics =====
+    const $ = (id)=>document.getElementById(id);
+    const fmt2 = (n)=> n.toString().padStart(2,'0');
+    const TZ = 'Asia/Colombo';
+    const STATE_KEY = 'ghost_online_active_signal_v1'; // session-scoped
+
+    function nowColombo(){ return new Date(new Date().toLocaleString('en-US',{timeZone:TZ})); }
+    function addMinutes(d, m){ const x = new Date(d); x.setMinutes(x.getMinutes()+m); return x; }
+    function fmtHM(d){ const s = $('showSec').checked; const h=fmt2(d.getHours()), m=fmt2(d.getMinutes()), sc=fmt2(d.getSeconds()); return s?`${h}:${m}:${sc}`:`${h}:${m}`; }
+
+    function updateClock(){ const d = nowColombo(); $('clock').textContent = `${fmt2(d.getHours())}:${fmt2(d.getMinutes())} — Asia/Colombo`; }
+    updateClock(); setInterval(updateClock, 15_000);
+
+    // ===== Helpers =====
+    function rng(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+    const FIXED_MINUTES = [3,6,18,19,21,32,34,39,42,47,52,54,57];
+    function snapToFixed(date){
+      const d = new Date(date);
+      const curMin = d.getMinutes();
+      const next = FIXED_MINUTES.find(m=>m>curMin);
+      if(next!==undefined){ d.setMinutes(next,0,0); }
+      else { d.setHours(d.getHours()+1, FIXED_MINUTES[0],0,0); }
+      return d;
+    }
+
+    function loadState(){ try{ return JSON.parse(sessionStorage.getItem(STATE_KEY)||'null'); }catch{return null;} }
+    function saveState(s){ sessionStorage.setItem(STATE_KEY, JSON.stringify(s)); }
+
+    function pickEntry(){ return (nowColombo().getMinutes()%2===0)?'Direct':'Skip 1'; }
+
+    function choosePrimary(){ return `${rng(7,15)}x`; }
+    function chooseBackup(){ const a=rng(5,10), b=rng(5,10); const lo=Math.min(a,b), hi=Math.max(a,b); return `${lo}–${hi}x`; }
+
+    function nextWindow(){
+      const base = nowColombo();
+      let primAt = $('fixedSnap').checked ? snapToFixed(base) : addMinutes(base, rng(2,4));
+      primAt.setSeconds(0,0);
+      const bkpAt = addMinutes(primAt, 3);
+      return {primAt,bkpAt};
+    }
+
+    function getOrCreateSignal(){
+      const st = loadState();
+      const now = nowColombo().getTime();
+      if(st && now < st.primAt){ return st; }
+      const {primAt,bkpAt} = nextWindow();
+      const primary = choosePrimary();
+      const backup = chooseBackup();
+      const entry = pickEntry();
+      const s = {primary, backup, entry, primAt: primAt.getTime(), bkpAt: bkpAt.getTime()};
+      saveState(s); return s;
+    }
+
+    function renderSignal(){
+      const s = getOrCreateSignal();
+      const t1 = `${fmtHM(new Date(s.primAt))} – ${s.primary} target [+02–04m] (${s.entry} – ${parseFloat(s.primary)>=10?'Mid':'Safe'})`;
+      const t2 = `↳ Backup ${fmtHM(new Date(s.bkpAt))} – ${s.backup} (${s.entry==='Direct'?'Skip 1':'Direct'} – Safe)`;
+      const box = document.createElement('div');
+      box.className='signal';
+      box.innerHTML = `<div><h3>${t1}</h3><div class="meta">${t2}</div></div><div class="tag ${parseFloat(s.primary)>=10?'mid':'safe'}">${parseFloat(s.primary)>=10?'MID':'SAFE'}</div>`;
+      $('signals').prepend(box);
+      if($('chime').checked){ try{ const a=$('ding'); a.currentTime=0; a.play(); }catch{}}
+      lastCopy = `${t1}\n${t2}`;
+    }
+
+    // Copy / Clear / Toast
+    let lastCopy = '';
+    function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1200); }
+    async function copyLast(){ if(!lastCopy){toast('Nothing to copy');return;} try{ await navigator.clipboard.writeText(lastCopy); toast('Copied'); }catch{ toast('Copy failed'); } }
+    function clearAll(){ $('signals').innerHTML=''; lastCopy=''; toast('Cleared'); }
+
+    // Wire
+    $('btnGen').addEventListener('click', renderSignal);
+    $('btnCopy').addEventListener('click', copyLast);
+    $('btnClear').addEventListener('click', clearAll);
+  </script></body>
+</html>
